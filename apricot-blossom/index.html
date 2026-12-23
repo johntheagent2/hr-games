@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hái Lộc Đầu Xuân</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main id="stage">
+    <div id="scene">
+      <svg id="sky" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+      <svg id="back" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+      <svg id="trunk" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+      <svg id="mid" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+      <div id="hangs" aria-hidden="true"></div>
+      <svg id="front" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+      <svg id="god" class="char" viewBox="0 0 280 270" aria-hidden="true"></svg>
+      <svg id="cat" class="char" viewBox="0 0 250 270" aria-hidden="true"></svg>
+      <div id="glow" aria-hidden="true" hidden></div>
+      <div id="bloom" hidden><svg viewBox="-280 -280 560 560" aria-hidden="true"></svg><div id="name" aria-live="polite"></div></div>
+    </div>
+    <canvas id="petals" aria-hidden="true"></canvas>
+    <h1 id="sign">Hái Lộc Đầu Xuân</h1>
+    <img id="logo" src="assets/img/logo.png" alt="">
+    <button id="shake" type="button"></button>
+    <p id="hint"></p>
+    <button id="r-open" type="button" hidden></button>
+    <div id="board" role="region" hidden>
+      <header><h2>Hái Lộc Đầu Xuân</h2><p id="b-title"></p></header>
+      <div id="b-body"><div id="b-cols"></div></div>
+      <footer><button id="b-download" type="button"></button><button id="b-back" type="button"></button></footer>
+    </div>
+    <p id="unsaved" role="alert" hidden></p>
+    <div id="ctl">
+      <button id="c-setup" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+      <button id="c-lang" type="button"></button>
+      <button id="c-full" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+    </div>
+    <button id="revert" type="button" hidden></button>
+    <section id="prize" class="panel"><h2></h2><div id="now"></div><ul id="ranks"></ul></section>
+    <section id="winners" class="panel"><h2></h2><div id="list"></div></section>
+    <div id="setup" role="region" hidden>
+      <header><button id="s-back" type="button"></button><h2></h2><p id="s-missing" role="status" hidden></p></header>
+      <div class="sections">
+        <section aria-labelledby="p-title">
+          <h3 id="p-title"></h3>
+          <p id="p-help"></p>
+          <textarea id="p-text" spellcheck="false" autocomplete="off" wrap="off"></textarea>
+          <div class="row"><button id="p-load" type="button"></button><strong id="p-count" role="status"></strong></div>
+          <input id="p-file" type="file" accept=".csv,.txt" hidden>
+          <p id="p-repeated" class="warn" role="alert" hidden></p>
+          <p id="p-nameless" class="warn" role="alert" hidden></p>
+          <p id="p-error" class="warn" role="alert" hidden></p>
+        </section>
+        <section aria-labelledby="r-title">
+          <h3 id="r-title"></h3>
+          <p id="r-help"></p>
+          <div id="r-list"></div>
+          <div class="row"><button id="r-add" type="button"></button></div>
+          <p id="r-more" class="warn" role="alert" hidden></p>
+        </section>
+      </div>
+      <div class="strips">
+        <div id="s-reveal" class="strip" role="group" aria-labelledby="s-reveal-title"><h3 id="s-reveal-title"></h3>
+          <label><span id="s-time-label"></span><input id="s-time" type="range" min="1" max="15" step="1"></label><output id="s-seconds" for="s-time"></output>
+          <label><input id="s-animate" type="checkbox" role="switch"><span id="s-animate-label"></span></label>
+        </div>
+        <footer id="s-draw" class="strip" aria-labelledby="s-draw-title"><h3 id="s-draw-title"></h3><button id="s-save" type="button" aria-describedby="s-blocked"></button><button id="s-open" type="button"></button><input id="s-file" type="file" accept=".json" hidden><button id="s-download" type="button" hidden></button><button id="s-new" type="button"></button><p id="s-blocked" class="warn" role="status" hidden></p><p id="s-error" class="warn" role="alert" hidden></p></footer>
+      </div>
+    </div>
+    <dialog id="ask" role="alertdialog" aria-labelledby="ask-text"><p id="ask-text"></p><div id="ask-buttons"></div></dialog>
+  </main>
+  <script src="js/engine.js"></script>
+  <script src="js/participants.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/reveal.js"></script>
+  <script src="js/dialog.js"></script>
+  <script src="js/setupfile.js"></script>
+  <script src="js/setup.js"></script>
+  <script src="js/results.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
