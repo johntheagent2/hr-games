@@ -66,6 +66,8 @@ How the list is read:
 - The list **replaces all ranks and prizes**, including the five a new setup starts with. You are asked first if there are
   prizes already. A list without any prize changes nothing.
 
+Prizes with the same name in one rank, listed or typed, are all kept, and the setup screen warns about them without stopping the draw.
+
 At the bottom of the setup screen:
 
 - **Shaking time:** how long the tree shakes, 1 to 15 seconds (3 unless changed). The highest rank shakes 3 seconds longer. After the

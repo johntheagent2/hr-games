@@ -60,6 +60,7 @@ Rules:
 - The columns are Rank, prize name, quantity; further columns and blank rows are ignored. A first row whose first cell is "Hạng giải", "Hạng", "Tên hạng", "Rank" or "Rank name", in any case, is skipped as a heading.
 - The first Rank listed is the highest. An empty rank cell means the Rank above. A row with only a Rank starts it. Rows naming the same Rank (in any case) go together. Prizes before any Rank go into one first Rank with an empty name.
 - A row with a missing name or a missing or wrong quantity is still inserted, with the field marked; a missing quantity is not taken as 1.
+- Prizes with the same name in one Rank (in any case, whatever their quantities), listed or typed, are all kept and trigger a warning, which does not block.
 - An inserted list replaces all Ranks and Prizes, after a confirmation if there is any Prize, and the Current Prize starts over at the lowest Rank.
 - A list without any Prize, or a file that is not text, changes nothing and shows a message. The box keeps its text when a list is refused or declined, closes after an insert, and is closed and emptied on leaving setup.
 

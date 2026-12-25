@@ -39,7 +39,28 @@
     return count ? ranks : null;
   }
 
-  var api = { read: read };
+  /**
+   * The Prizes that are in one Rank more than once by name, in any case, each given once as first written,
+   * in the order of the setup, as [{ rank, prize }]. Quantities do not count; nameless Prizes are left out.
+   */
+  function repeated(ranks) {
+    var out = [];
+    ranks.forEach(function (rank) {
+      var byName = new Map();
+      rank.prizes.forEach(function (prize) {
+        var name = Participants.clean(prize.name), key = name.toLowerCase();
+        if (!name) return;
+        if (byName.has(key)) byName.get(key).count++;
+        else byName.set(key, { name: name, count: 1 });
+      });
+      byName.forEach(function (p) {
+        if (p.count > 1) out.push({ rank: Participants.clean(rank.name), prize: p.name });
+      });
+    });
+    return out;
+  }
+
+  var api = { read: read, repeated: repeated };
   if (node) module.exports = api;
   else root.ABPrizes = api;
 })(typeof window !== 'undefined' ? window : globalThis);
