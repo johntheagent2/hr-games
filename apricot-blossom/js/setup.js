@@ -10,6 +10,7 @@
   var engine, changed, covered, fileError = null;
   var badSetup = false; // the last setup file chosen could not be read
   var nameless = 0; // rows the last paste or load skipped for having no name
+  var listError = null; // why the last prize list was refused
   var shown = null; // the ranks the fields were built from, as JSON
   var errors = 0; // for unique ids
 
@@ -17,6 +18,10 @@
 
   function show(open) {
     $('#setup').hidden = !open;
+    if (!open) { // text that was not inserted is discarded
+      pasteBox(false);
+      listError = null;
+    }
     covered();
   }
 
@@ -123,6 +128,15 @@
     $('#r-help').textContent = t(locked ? 'ranks_locked' : 'ranks_help');
     $('#r-add').textContent = t('add_rank');
     $('#r-add').disabled = locked;
+    $('#r-paste').textContent = t('paste_list');
+    $('#r-paste').disabled = locked;
+    $('#r-load').textContent = t('load_file');
+    $('#r-load').disabled = locked;
+    $('#r-text').setAttribute('aria-label', t('prize_list'));
+    $('#r-insert').textContent = t('insert');
+    $('#r-cancel').textContent = t('cancel');
+    $('#r-error').hidden = !listError;
+    $('#r-error').textContent = listError ? t(listError) : '';
     if (JSON.stringify(engine.s.ranks) !== shown) build();
     annotate(locked);
     var more = people > 0 && total > people;
@@ -180,6 +194,36 @@
       ABDialog.ask(I18n.t('confirm_delete_rank', { name: list[r].name, n: list[r].prizes.length }),
         [{ label: I18n.t('delete'), run: change }]);
     } else change();
+  }
+
+  /* ---------- a prize list ---------- */
+
+  /** Opens or closes the paste box; either way it is left empty. */
+  function pasteBox(open) {
+    $('#r-box').hidden = !open;
+    $('#r-text').value = '';
+    $('#r-paste').setAttribute('aria-expanded', open);
+  }
+
+  /** Replaces all Ranks and Prizes with those of the list. text is null for a file that could not be read. */
+  function insert(text, format, opener) {
+    var list = text === null ? null : ABPrizes.read(text, format);
+    listError = text === null ? 'bad_file' : list ? null : 'no_prizes';
+    render();
+    if (!list) return;
+    function replace() {
+      if (!engine.setRanks(list)) return; // locked meanwhile
+      pasteBox(false);
+      changed();
+      ($('#r-list [aria-invalid="true"]') || opener).focus();
+    }
+    if (!engine.s.ranks.some(function (r) { return r.prizes.length; })) replace();
+    else ABDialog.ask(I18n.t('confirm_insert'), [{ label: I18n.t('replace'), run: replace }]);
+  }
+
+  function loadList(file) {
+    function done(text) { insert(text, /\.csv$/i.test(file.name) ? 'csv' : 'text', $('#r-load')); }
+    file.arrayBuffer().then(function (bytes) { done(ABParticipants.decode(bytes)); }, function () { done(null); });
   }
 
   function newDraw() {
@@ -246,6 +290,7 @@
         engine.setRanks(setup.ranks);
         engine.setShakingSeconds(setup.shakingSeconds);
         fileError = null;
+        listError = null;
         nameless = 0;
         fill();
         changeReveal();
@@ -338,6 +383,30 @@
         list.push({ name: '', prizes: [] });
         applyRanks(list);
         focus(list.length - 1, undefined, 'input');
+      });
+      $('#r-paste').addEventListener('click', function () {
+        if ($('#r-box').hidden) {
+          pasteBox(true);
+          listError = null;
+          render();
+        }
+        $('#r-text').focus();
+      });
+      $('#r-text').addEventListener('input', function () {
+        listError = null;
+        render();
+      });
+      $('#r-insert').addEventListener('click', function () { insert($('#r-text').value, 'text', $('#r-paste')); });
+      $('#r-cancel').addEventListener('click', function () {
+        pasteBox(false);
+        listError = null;
+        render();
+        $('#r-paste').focus();
+      });
+      $('#r-load').addEventListener('click', function () { $('#r-file').click(); });
+      $('#r-file').addEventListener('change', function () {
+        if (this.files[0]) loadList(this.files[0]);
+        this.value = ''; // so the same file can be chosen again
       });
       $('#s-new').addEventListener('click', newDraw);
       $('#s-save').addEventListener('click', saveSetup);

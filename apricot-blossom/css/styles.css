@@ -188,6 +188,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #setup button { padding: .45em 1.1em; border: 0; border-radius: 99px; background: var(--panel); color: var(--ptext); font-weight: 700; }
 #setup header button { background: var(--cornerbg); color: var(--corner); }
 #setup button:disabled { opacity: .5; cursor: default; }
+/* Cancel beside Insert: outlined, as in the confirmation box */
+#setup #r-cancel { border: 2px solid var(--panel); background: none; color: var(--panel); }
 #setup .sections { flex: 1 1 0; overflow: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(min-content, 100%); gap: 1em; padding: 1em calc(var(--u) * 2); }
 #setup section { display: flex; flex-direction: column; gap: .6em; padding: 0 1em 1em; border-radius: .6em; background: var(--cornerbg); border: 2px solid var(--panel); }
 #setup h3 { margin: 0 -.8em; padding: .35em .8em .4em; font: 800 1.35em/1.15 var(--disp); color: var(--panel); border-bottom: 2px solid var(--gold); }
@@ -207,8 +209,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .field input:read-only { background: #f1e6d0; }
 .field .error { color: #b00000; font-weight: 600; font-size: .85em; line-height: 1.2; }
 #setup button.move { flex: none; width: 2.3em; padding: .35em 0; border: 2px solid transparent; }
-#p-text { flex: 1 1 0; width: 100%; min-height: 6em; resize: none; padding: .5em .7em; border: 2px solid var(--panel); border-radius: .4em; font: inherit; color: #3a2523; background: #fff; tab-size: 48; }
+#p-text, #r-text { flex: 1 1 0; width: 100%; min-height: 6em; resize: none; padding: .5em .7em; border: 2px solid var(--panel); border-radius: .4em; font: inherit; color: #3a2523; background: #fff; tab-size: 48; }
 #p-text:read-only { background: #f1e6d0; }
+/* the paste box for prizes: a few rows high, so the Ranks above it stay in view */
+#r-box { display: flex; flex-direction: column; gap: .6em; }
+#r-text { flex: none; height: 7.5em; tab-size: 24; }
+#setup #r-actions, #setup #r-box .row { justify-content: flex-start; }
 #setup .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6em; }
 #p-count { font: 800 1.35em/1.15 var(--disp); }
 #setup .warn { padding: .35em .7em; border-radius: .4em; background: var(--gold); font-weight: 600; overflow-wrap: anywhere; }

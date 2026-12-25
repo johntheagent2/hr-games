@@ -635,4 +635,80 @@ test('1,000 Participants keep their order through a setup file', () => {
   assert.deepStrictEqual(SetupFile.read(SetupFile.write(make({ participants: list }).s)).participants, list);
 });
 
+const Prizes = require('../js/prizes.js');
+const rank = (name, ...prizes) => ({ name, prizes: prizes.map(([name, quantity]) => ({ name, quantity })) });
+// the example of the spec
+const example = [rank('Giải Nhất', ['Tivi 55 inch', 1]), rank('Giải Nhì', ['Xe đạp', 2], ['Nồi chiên không dầu', 3])];
+const exampleRows = [['Giải Nhất', 'Tivi 55 inch', '1'], ['Giải Nhì', 'Xe đạp', '2'], ['', 'Nồi chiên không dầu', '3']];
+const joined = (rows, d) => rows.map(r => r.join(d)).join('\r\n');
+// the same rows as pasted text and as .csv with each separator
+const reads = (rows, expected) => {
+  assert.deepStrictEqual(Prizes.read(joined(rows, '\t')), expected);
+  for (const d of [',', ';', '\t']) assert.deepStrictEqual(Prizes.read(joined(rows, d), 'csv'), expected, 'csv ' + JSON.stringify(d));
+};
+
+test('a prize list gives its Ranks, highest first, and an empty rank cell means the Rank above', () => {
+  reads(exampleRows, example);
+});
+
+test('a row with a Rank and nothing else starts it without a Prize', () => {
+  reads([['Giải Nhất', '', ''], ['', 'Tivi', '1'], ['Giải Nhì', '', ''], ['Giải Ba', 'Nồi', '2']],
+    [rank('Giải Nhất', ['Tivi', 1]), rank('Giải Nhì'), rank('Giải Ba', ['Nồi', 2])]);
+});
+
+test('rows naming the same Rank go together, in any case, keeping the first spelling and the order of the list', () => {
+  reads([['Giải Nhất', 'Tivi', '1'], ['Giải Nhì', 'Nồi', '1'], ['GIẢI NHẤT', 'Loa', '1'], ['', 'Quạt', '1']],
+    [rank('Giải Nhất', ['Tivi', 1], ['Loa', 1], ['Quạt', 1]), rank('Giải Nhì', ['Nồi', 1])]);
+});
+
+test('Prizes listed before any Rank go into a first Rank with no name', () => {
+  reads([['', 'Tivi', '1'], ['', 'Loa', '2'], ['Giải Nhì', 'Nồi', '1']],
+    [rank('', ['Tivi', 1], ['Loa', 2]), rank('Giải Nhì', ['Nồi', 1])]);
+});
+
+test('a first row of headings is skipped, in any case or composition, and only that one', () => {
+  for (const word of ['Hạng giải', 'HẠNG', 'Tên hạng'.normalize('NFD'), 'rank', 'Rank Name']) {
+    reads([['', '', ''], [word, 'Giải', 'Số lượng'], ...exampleRows], example);
+  }
+  reads([['Hạng', 'Giải', 'Số lượng'], ['Rank', 'Tivi', '1']], [rank('Rank', ['Tivi', 1])]);
+  reads([['Rank A', 'Tivi', '1']], [rank('Rank A', ['Tivi', 1])]);
+  reads([['A', 'Tivi', '1'], ['Rank', 'Loa', '1']], [rank('A', ['Tivi', 1]), rank('Rank', ['Loa', 1])]);
+});
+
+test('columns after the third are cut first, so a row with text only there is blank', () => {
+  reads([['', '', '', 'Danh sách'], ['Hạng', 'Giải', 'SL', 'Ghi chú'], ['A', 'Tivi', '1', 'x'], ['', '', '', 'y']],
+    [rank('A', ['Tivi', 1])]);
+});
+
+test('a missing name or a bad quantity still gives a Prize, the quantity as written and never taken as 1', () => {
+  reads([['A', 'a', ''], ['', 'b', '0'], ['', 'c', '1000'], ['', 'd', '1.5'], ['', 'e', 'ba'], ['', '', '2']],
+    [rank('A', ['a', ''], ['b', '0'], ['c', '1000'], ['d', '1.5'], ['e', 'ba'], ['', 2])]);
+  assert.deepStrictEqual(Prizes.read('A\tTivi'), [rank('A', ['Tivi', ''])]);
+});
+
+test('quoted cells, extra spaces and decomposed letters read the same', () => {
+  assert.deepStrictEqual(Prizes.read(' Giải   Nhì \t"Xe ""đạp"""\t 2 \nGIẢI NHÌ\t"Nồi\nchiên"\t3'.normalize('NFD')),
+    [rank('Giải Nhì', ['Xe "đạp"', 2], ['Nồi chiên', 3])]);
+  assert.deepStrictEqual(Prizes.read('\uFEFF"Nhất","Tivi, 55 inch, đen","1"', 'csv'), [rank('Nhất', ['Tivi, 55 inch, đen', 1])]);
+});
+
+test('a comma inside a pasted name stays part of the name', () => {
+  assert.deepStrictEqual(Prizes.read('Nhất\tNồi, chảo\t1'), [rank('Nhất', ['Nồi, chảo', 1])]);
+});
+
+test('a list without any Prize gives nothing', () => {
+  for (const text of ['', ' \n\t\t\n', 'Hạng giải\tGiải\tSố lượng', 'Giải Nhất\nGiải Nhì', '\t\t\tghi chú']) {
+    assert.strictEqual(Prizes.read(text), null, JSON.stringify(text));
+    assert.strictEqual(Prizes.read(text, 'csv'), null, JSON.stringify(text));
+  }
+});
+
+test('a list with mistakes replaces the Ranks, and is saved and loaded without loss', () => {
+  const list = Prizes.read('\tTivi\nNhất\t\t0\nNhì\tLoa\t1000\nBa\tQuạt\t1.5\n\tNồi\tba\nTư');
+  const e = make();
+  assert.strictEqual(e.setRanks(list), true);
+  assert.deepStrictEqual(e.s.ranks, list);
+  assert.deepStrictEqual(load(e.serialize()).s, e.s);
+});
+
 console.log('\n' + n + ' tests passed');
