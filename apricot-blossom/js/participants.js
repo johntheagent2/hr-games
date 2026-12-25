@@ -59,18 +59,24 @@
   function clean(cell) { return (cell || '').replace(/\s+/g, ' ').trim().normalize('NFC'); }
 
   /**
-   * { list: [{name, id?}], nameless: rows skipped for having an ID but no name } from text. format 'csv' for a .csv file; otherwise (pasted text, .txt) only a tab
-   * separates the columns, so a name with a comma stays whole. Columns after the second are ignored.
+   * The rows of a list, every cell cleaned, rows with nothing in them left out. format 'csv' for a .csv file;
+   * otherwise (pasted text, .txt) only a tab separates the columns. Headings are left in.
+   */
+  function rows(text, format) {
+    text = text.replace(/^\uFEFF/, '');
+    return (format === 'csv' ? csvTable(text) : table(text, '\t'))
+      .map(function (row) { return row.map(clean); })
+      .filter(function (cells) { return cells.some(Boolean); });
+  }
+
+  /**
+   * { list: [{name, id?}], nameless: rows skipped for having an ID but no name } from text, by rows(), so a
+   * name with a comma stays whole outside a .csv file. Columns after the second are ignored.
    */
   function read(text, format) {
-    text = text.replace(/^\uFEFF/, '');
-    var list = [], nameless = 0, first = true;
-    (format === 'csv' ? csvTable(text) : table(text, '\t')).forEach(function (row) {
-      var cells = row.map(clean);
-      if (!cells.some(Boolean)) return;
-      var heading = first && HEADINGS.indexOf(cells[0].toLowerCase()) >= 0;
-      first = false;
-      if (heading) return;
+    var list = [], nameless = 0;
+    rows(text, format).forEach(function (cells, i) {
+      if (!i && HEADINGS.indexOf(cells[0].toLowerCase()) >= 0) return;
       if (!cells[0]) { if (cells[1]) nameless++; return; }
       list.push(cells[1] ? { name: cells[0], id: cells[1] } : { name: cells[0] });
     });
@@ -97,7 +103,7 @@
     return out;
   }
 
-  var api = { clean: clean, decode: decode, read: read, parse: parse, toText: toText, repeated: repeated };
+  var api = { clean: clean, decode: decode, rows: rows, read: read, parse: parse, toText: toText, repeated: repeated };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ABParticipants = api;
 })(typeof window !== 'undefined' ? window : globalThis);

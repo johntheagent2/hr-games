@@ -56,6 +56,13 @@ Rules:
 **Ranks and prizes**
 - Add, rename, reorder and delete ranks. Add, edit, reorder and delete prizes, each with a name and a quantity from 1 to 999.
 - Starts with five empty ranks: Giải Đặc Biệt, Giải Nhất, Giải Nhì, Giải Ba, Giải Khuyến Khích.
+- Or insert a whole list: paste it into a box that a button opens (with Insert and Cancel), or load a `.csv` or `.txt` file, read as for Participants.
+- The columns are Rank, prize name, quantity; further columns and blank rows are ignored. A first row whose first cell is "Hạng giải", "Hạng", "Tên hạng", "Rank" or "Rank name", in any case, is skipped as a heading.
+- The first Rank listed is the highest. An empty rank cell means the Rank above. A row with only a Rank starts it. Rows naming the same Rank (in any case) go together. Prizes before any Rank go into one first Rank with an empty name.
+- A row with a missing name or a missing or wrong quantity is still inserted, with the field marked; a missing quantity is not taken as 1.
+- Prizes with the same name in one Rank (in any case, whatever their quantities), listed or typed, are all kept and trigger a warning, which does not block.
+- An inserted list replaces all Ranks and Prizes, after a confirmation if there is any Prize, and the Current Prize starts over at the lowest Rank.
+- A list without any Prize, or a file that is not text, changes nothing and shows a message. The box keeps its text when a list is refused or declined, closes after an insert, and is closed and emptied on leaving setup.
 
 **Shaking time**: a slider from 1 to 15 whole seconds, 3 by default. Can be changed at any time between shakes, including after the lists lock.
 
@@ -79,7 +86,7 @@ Ranks are listed highest first.
 
 **Starting and locking**
 - Starting needs at least one participant and one prize. More prizes than participants shows a warning but does not block.
-- Until the first shake the host can move freely between setup and the tree. From the first shake, participants, ranks and prizes are view-only, and loading a setup file is unavailable.
+- Until the first shake the host can move freely between setup and the tree. From the first shake, participants, ranks and prizes are view-only, and loading a setup file and inserting a prize list are unavailable.
 - "New draw" clears winners and removed people, unlocks the lists and keeps them, after a confirmation.
 
 ## 5. End of the draw

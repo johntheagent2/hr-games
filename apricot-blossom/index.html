@@ -58,7 +58,14 @@
           <h3 id="r-title"></h3>
           <p id="r-help"></p>
           <div id="r-list"></div>
-          <div class="row"><button id="r-add" type="button"></button></div>
+          <div id="r-actions" class="row"><button id="r-add" type="button"></button><button id="r-paste" type="button" aria-expanded="false" aria-controls="r-box"></button><button id="r-load" type="button"></button></div>
+          <input id="r-file" type="file" accept=".csv,.txt" hidden>
+          <div id="r-box" hidden>
+            <textarea id="r-text" spellcheck="false" autocomplete="off" wrap="off"></textarea>
+            <div class="row"><button id="r-insert" type="button"></button><button id="r-cancel" type="button"></button></div>
+          </div>
+          <p id="r-error" class="warn" role="alert" hidden></p>
+          <p id="r-repeated" class="warn" role="alert" hidden></p>
           <p id="r-more" class="warn" role="alert" hidden></p>
         </section>
       </div>
@@ -74,6 +81,7 @@
   </main>
   <script src="js/engine.js"></script>
   <script src="js/participants.js"></script>
+  <script src="js/prizes.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/scene.js"></script>
