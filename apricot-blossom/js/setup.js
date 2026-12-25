@@ -139,6 +139,10 @@
     $('#r-error').textContent = listError ? t(listError) : '';
     if (JSON.stringify(engine.s.ranks) !== shown) build();
     annotate(locked);
+    var repeated = ABPrizes.repeated(engine.s.ranks);
+    var names = repeated.slice(0, 5).map(function (p) { return p.rank ? p.prize + ' (' + p.rank + ')' : p.prize; }).join(', ');
+    $('#r-repeated').hidden = !repeated.length;
+    $('#r-repeated').textContent = repeated.length ? t('repeated_prizes', { names: names + (repeated.length > 5 ? ', …' : '') }) : '';
     var more = people > 0 && total > people;
     $('#r-more').hidden = !more;
     $('#r-more').textContent = more ? t('more_prizes', { prizes: total, people: people }) : '';

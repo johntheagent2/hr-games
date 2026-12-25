@@ -711,4 +711,35 @@ test('a list with mistakes replaces the Ranks, and is saved and loaded without l
   assert.deepStrictEqual(load(e.serialize()).s, e.s);
 });
 
+test('Prizes of the same name in one Rank are repeated, whatever their quantity, case, spaces or composition', () => {
+  const xe = 'Xe đạp';
+  for (const other of [xe, 'XE ĐẠP', '  Xe   đạp ', xe.normalize('NFD')]) {
+    const list = [rank(' Giải  Nhì ', [' Xe  đạp', 1], ['Loa', 1], [other, 5])];
+    assert.deepStrictEqual(Prizes.repeated(list), [{ rank: 'Giải Nhì', prize: xe }], JSON.stringify(other));
+  }
+});
+
+test('a repeated name is given once per Rank, in the order of the setup, and two Ranks are not compared', () => {
+  const list = [
+    rank('Nhất', ['Loa', 1], ['Quạt', 1], ['quạt', 2], ['Loa', 1], ['LOA', 1]),
+    rank('', ['Xe', 1], ['Xe', 1]),
+    rank('Nhì', ['Tivi', 1]),
+    rank('Nhì', ['Tivi', 1])
+  ];
+  assert.deepStrictEqual(Prizes.repeated(list),
+    [{ rank: 'Nhất', prize: 'Loa' }, { rank: 'Nhất', prize: 'Quạt' }, { rank: '', prize: 'Xe' }]);
+});
+
+test('Prizes without a name are not compared, and Ranks with nothing twice give nothing', () => {
+  assert.deepStrictEqual(Prizes.repeated([rank('Nhất', ['', 1], ['', 1], ['  ', 2], ['Loa', 1]), rank('Nhì', ['Loa', 1])]), []);
+  assert.deepStrictEqual(Prizes.repeated([rank('Nhất')]), []);
+  assert.deepStrictEqual(Prizes.repeated([]), []);
+});
+
+test('a repeated row of a list is kept as two Prizes with their own quantities, and named', () => {
+  const list = Prizes.read('Nhì\tXe đạp\t2\n\txe đạp\t3');
+  assert.deepStrictEqual(list, [rank('Nhì', ['Xe đạp', 2], ['xe đạp', 3])]);
+  assert.deepStrictEqual(Prizes.repeated(list), [{ rank: 'Nhì', prize: 'Xe đạp' }]);
+});
+
 console.log('\n' + n + ' tests passed');
