@@ -56,6 +56,15 @@
       function () { done(null, format, true); });
   }
 
+  /** A button that opens a hidden file input; run gets the chosen file. */
+  function picker(button, input, run) {
+    $(button).addEventListener('click', function () { $(input).click(); });
+    $(input).addEventListener('change', function () {
+      if (this.files[0]) run(this.files[0]);
+      this.value = ''; // so the same file can be chosen again
+    });
+  }
+
   /* ---------- ranks and prizes ---------- */
   function ranks() { return JSON.parse(JSON.stringify(engine.s.ranks)); }
 
@@ -419,23 +428,11 @@
         render();
         $('#r-paste').focus();
       });
-      $('#r-load').addEventListener('click', function () { $('#r-file').click(); });
-      $('#r-file').addEventListener('change', function () {
-        if (this.files[0]) loadPrizes(this.files[0]);
-        this.value = ''; // so the same file can be chosen again
-      });
+      picker('#r-load', '#r-file', loadPrizes);
       $('#s-new').addEventListener('click', newDraw);
       $('#s-save').addEventListener('click', saveSetup);
-      $('#s-open').addEventListener('click', function () { $('#s-file').click(); });
-      $('#s-file').addEventListener('change', function () {
-        if (this.files[0]) openSetup(this.files[0]);
-        this.value = ''; // so the same file can be chosen again
-      });
-      $('#p-load').addEventListener('click', function () { $('#p-file').click(); });
-      $('#p-file').addEventListener('change', function () {
-        if (this.files[0]) load(this.files[0]);
-        this.value = ''; // so the same file can be chosen again
-      });
+      picker('#s-open', '#s-file', openSetup);
+      picker('#p-load', '#p-file', load);
       $('#s-back').addEventListener('click', function () { show(false); $('#c-setup').focus(); });
     },
     /** Opens the screen, or closes it if it is open. */
