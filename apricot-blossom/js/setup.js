@@ -46,10 +46,14 @@
 
   /* ---------- files ---------- */
 
-  /** Calls done with the text of a chosen file, null if it cannot be read, and the format its name says. */
+  /**
+   * Calls done with the text of a chosen file, the format its name says, and whether the read itself failed.
+   * text is null if the read failed or the bytes are not text.
+   */
   function readFile(file, done) {
     var format = /\.csv$/i.test(file.name) ? 'csv' : 'text';
-    file.arrayBuffer().then(function (bytes) { done(ABParticipants.decode(bytes), format); }, function () { done(null, format); });
+    file.arrayBuffer().then(function (bytes) { done(ABParticipants.decode(bytes), format, false); },
+      function () { done(null, format, true); });
   }
 
   /* ---------- ranks and prizes ---------- */
@@ -359,7 +363,8 @@
   }
 
   function load(file) {
-    readFile(file, function (text, format) {
+    readFile(file, function (text, format, failed) {
+      if (failed) { fileError = 'bad_file'; render(); return; } // the note on nameless rows stays
       var read = ABParticipants.read(text || '', format), list = read.list;
       fileError = text === null ? 'bad_file' : list.length ? null : 'no_names';
       nameless = read.nameless;
