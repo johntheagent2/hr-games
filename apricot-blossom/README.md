@@ -70,7 +70,7 @@ How the list is read:
 - A first row of headings is skipped when its first cell is "Hạng giải", "Hạng", "Tên hạng", "Rank" or "Rank name".
   Columns after the third are ignored.
 - A row with a mistake (no prize name, or a quantity that is missing or not a whole number from 1 to 999) is inserted with the
-  field marked. Fix it before the draw can start.
+  field marked. The draw cannot start until you fix it.
 - The list **replaces all ranks and prizes**, including the five a new setup starts with. You are asked first if there are
   prizes already. A list without any prize changes nothing.
 
