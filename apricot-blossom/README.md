@@ -39,6 +39,14 @@ of them can win.
 The setup screen starts with five empty ranks (Giải Đặc Biệt to Giải Khuyến Khích), **highest at the top**. Add prizes to a rank,
 each with a name and a quantity from 1 to 999. Ranks can be renamed, moved, added and deleted. A rank with no prizes is not shown.
 
+Prizes with the same name in one rank, listed or typed, are all kept, and the setup screen warns about them without stopping the draw.
+
+At the bottom of the setup screen:
+
+- **Shaking time:** how long the tree shakes, 1 to 15 seconds (3 unless changed). The highest rank shakes 3 seconds longer. After the
+  shaking, the blossom takes about 2.5 seconds more to fall and show the name. You can change this at any time between shakes.
+- **Animation:** on by default. Turn it off to show each name at once, with no petals and still characters.
+
 ### Insert a prize list
 
 To fill in all ranks and prizes at once, prepare three columns in Excel: **rank, prize, quantity**, in that order, with the
@@ -65,14 +73,6 @@ How the list is read:
   field marked. Fix it before the draw can start.
 - The list **replaces all ranks and prizes**, including the five a new setup starts with. You are asked first if there are
   prizes already. A list without any prize changes nothing.
-
-Prizes with the same name in one rank, listed or typed, are all kept, and the setup screen warns about them without stopping the draw.
-
-At the bottom of the setup screen:
-
-- **Shaking time:** how long the tree shakes, 1 to 15 seconds (3 unless changed). The highest rank shakes 3 seconds longer. After the
-  shaking, the blossom takes about 2.5 seconds more to fall and show the name. You can change this at any time between shakes.
-- **Animation:** on by default. Turn it off to show each name at once, with no petals and still characters.
 
 ## 3. Move the setup to the event laptop
 
