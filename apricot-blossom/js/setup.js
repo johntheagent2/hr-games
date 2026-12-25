@@ -10,7 +10,7 @@
   var engine, changed, covered, fileError = null;
   var badSetup = false; // the last setup file chosen could not be read
   var nameless = 0; // rows the last paste or load skipped for having no name
-  var listError = null; // why the last prize list was refused
+  var prizesError = null; // why the last prize list was refused
   var shown = null; // the ranks the fields were built from, as JSON
   var errors = 0; // for unique ids
 
@@ -20,22 +20,40 @@
     $('#setup').hidden = !open;
     if (!open) { // text that was not inserted is discarded
       pasteBox(false);
-      listError = null;
+      prizesError = null;
     }
     covered();
   }
 
+  /** Names the first five repeated entries, each { name, detail }, or hides the warning if there are none. */
+  function warnRepeated(element, key, entries) {
+    var names = entries.slice(0, 5).map(function (e) { return e.detail ? e.name + ' (' + e.detail + ')' : e.name; }).join(', ');
+    element.hidden = !entries.length;
+    element.textContent = entries.length ? I18n.t(key, { names: names + (entries.length > 5 ? ', …' : '') }) : '';
+  }
+
   /** The count and the warnings under the box, from the list the Draw holds. */
   function status() {
-    var t = I18n.t, list = engine.s.participants, repeated = ABParticipants.repeated(list);
+    var t = I18n.t, list = engine.s.participants;
     $('#p-count').textContent = t(list.length === 1 ? 'count_one' : 'count', { n: list.length });
-    var names = repeated.slice(0, 5).map(function (p) { return p.id ? p.name + ' (' + p.id + ')' : p.name; }).join(', ');
-    $('#p-repeated').hidden = !repeated.length;
-    $('#p-repeated').textContent = repeated.length ? t('repeated', { names: names + (repeated.length > 5 ? ', …' : '') }) : '';
+    warnRepeated($('#p-repeated'), 'repeated',
+      ABParticipants.repeated(list).map(function (p) { return { name: p.name, detail: p.id }; }));
     $('#p-nameless').hidden = !nameless;
     $('#p-nameless').textContent = nameless ? t(nameless === 1 ? 'nameless_one' : 'nameless', { n: nameless }) : '';
     $('#p-error').hidden = !fileError;
     $('#p-error').textContent = fileError ? t(fileError) : '';
+  }
+
+  /* ---------- files ---------- */
+
+  /**
+   * Calls done with the text of a chosen file, the format its name says, and whether the read itself failed.
+   * text is null if the read failed or the bytes are not text.
+   */
+  function readFile(file, done) {
+    var format = /\.csv$/i.test(file.name) ? 'csv' : 'text';
+    file.arrayBuffer().then(function (bytes) { done(ABParticipants.decode(bytes), format, false); },
+      function () { done(null, format, true); });
   }
 
   /* ---------- ranks and prizes ---------- */
@@ -135,14 +153,12 @@
     $('#r-text').setAttribute('aria-label', t('prize_list'));
     $('#r-insert').textContent = t('insert');
     $('#r-cancel').textContent = t('cancel');
-    $('#r-error').hidden = !listError;
-    $('#r-error').textContent = listError ? t(listError) : '';
+    $('#r-error').hidden = !prizesError;
+    $('#r-error').textContent = prizesError ? t(prizesError) : '';
     if (JSON.stringify(engine.s.ranks) !== shown) build();
     annotate(locked);
-    var repeated = ABPrizes.repeated(engine.s.ranks);
-    var names = repeated.slice(0, 5).map(function (p) { return p.rank ? p.prize + ' (' + p.rank + ')' : p.prize; }).join(', ');
-    $('#r-repeated').hidden = !repeated.length;
-    $('#r-repeated').textContent = repeated.length ? t('repeated_prizes', { names: names + (repeated.length > 5 ? ', …' : '') }) : '';
+    warnRepeated($('#r-repeated'), 'repeated_prizes',
+      ABPrizes.repeated(engine.s.ranks).map(function (p) { return { name: p.prize, detail: p.rank }; }));
     var more = people > 0 && total > people;
     $('#r-more').hidden = !more;
     $('#r-more').textContent = more ? t('more_prizes', { prizes: total, people: people }) : '';
@@ -210,9 +226,9 @@
   }
 
   /** Replaces all Ranks and Prizes with those of the list. text is null for a file that could not be read. */
-  function insert(text, format, opener) {
+  function insertPrizes(text, format, opener) {
     var list = text === null ? null : ABPrizes.read(text, format);
-    listError = text === null ? 'bad_file' : list ? null : 'no_prizes';
+    prizesError = text === null ? 'bad_file' : list ? null : 'no_prizes';
     render();
     if (!list) return;
     function replace() {
@@ -225,9 +241,8 @@
     else ABDialog.ask(I18n.t('confirm_insert'), [{ label: I18n.t('replace'), run: replace }]);
   }
 
-  function loadList(file) {
-    function done(text) { insert(text, /\.csv$/i.test(file.name) ? 'csv' : 'text', $('#r-load')); }
-    file.arrayBuffer().then(function (bytes) { done(ABParticipants.decode(bytes)); }, function () { done(null); });
+  function loadPrizes(file) {
+    readFile(file, function (text, format) { insertPrizes(text, format, $('#r-load')); });
   }
 
   function newDraw() {
@@ -285,7 +300,8 @@
 
   /** Everything in the file is checked before the host is asked, then replaced in one step. */
   function openSetup(file) {
-    function done(setup) {
+    readFile(file, function (text) {
+      var setup = text === null ? null : ABSetupFile.read(text);
       badSetup = !setup;
       render();
       if (!setup) return;
@@ -294,16 +310,12 @@
         engine.setRanks(setup.ranks);
         engine.setShakingSeconds(setup.shakingSeconds);
         fileError = null;
-        listError = null;
+        prizesError = null;
         nameless = 0;
         fill();
         changeReveal();
       } }]);
-    }
-    file.arrayBuffer().then(function (bytes) {
-      var text = ABParticipants.decode(bytes);
-      done(text === null ? null : ABSetupFile.read(text));
-    }, function () { done(null); });
+    });
   }
 
   /** What the Draw still lacks, as a sentence; '' if nothing. */
@@ -351,14 +363,14 @@
   }
 
   function load(file) {
-    file.arrayBuffer().then(function (bytes) {
-      var text = ABParticipants.decode(bytes);
-      var read = ABParticipants.read(text || '', /\.csv$/i.test(file.name) ? 'csv' : 'text'), list = read.list;
+    readFile(file, function (text, format, failed) {
+      if (failed) { fileError = 'bad_file'; render(); return; } // the note on nameless rows stays
+      var read = ABParticipants.read(text || '', format), list = read.list;
       fileError = text === null ? 'bad_file' : list.length ? null : 'no_names';
       nameless = read.nameless;
       if (!fileError && apply(list)) $('#p-text').value = ABParticipants.toText(list);
       render();
-    }, function () { fileError = 'bad_file'; render(); });
+    });
   }
 
   root.ABSetup = {
@@ -391,25 +403,25 @@
       $('#r-paste').addEventListener('click', function () {
         if ($('#r-box').hidden) {
           pasteBox(true);
-          listError = null;
+          prizesError = null;
           render();
         }
         $('#r-text').focus();
       });
       $('#r-text').addEventListener('input', function () {
-        listError = null;
+        prizesError = null;
         render();
       });
-      $('#r-insert').addEventListener('click', function () { insert($('#r-text').value, 'text', $('#r-paste')); });
+      $('#r-insert').addEventListener('click', function () { insertPrizes($('#r-text').value, 'text', $('#r-paste')); });
       $('#r-cancel').addEventListener('click', function () {
         pasteBox(false);
-        listError = null;
+        prizesError = null;
         render();
         $('#r-paste').focus();
       });
       $('#r-load').addEventListener('click', function () { $('#r-file').click(); });
       $('#r-file').addEventListener('change', function () {
-        if (this.files[0]) loadList(this.files[0]);
+        if (this.files[0]) loadPrizes(this.files[0]);
         this.value = ''; // so the same file can be chosen again
       });
       $('#s-new').addEventListener('click', newDraw);
